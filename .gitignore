@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[oc]
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environment
+.venv/
+
+# Local settings and secrets
+.env
+
+# Vector databases (contain note text)
+.chroma*/
+
+# Editor settings
+.vscode/

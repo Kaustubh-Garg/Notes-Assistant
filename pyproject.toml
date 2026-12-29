@@ -1,0 +1,31 @@
+[project]
+name = "notes-assistant"
+version = "0.1.0"
+description = "Answer questions from a folder of Markdown notes using local models"
+readme = "README.md"
+authors = [{ name = "Kaustubh-Garg" }]
+requires-python = ">=3.12"
+dependencies = [
+    "chromadb>=1.5.9",
+    "fastapi>=0.162.5",
+    "ollama>=0.6.3",
+    "pydantic>=2.14.3",
+    "pydantic-settings>=2.16.4",
+    "rank-bm25>=0.2.2",
+    "uvicorn>=0.54.0",
+]
+
+[project.scripts]
+notes-assistant = "notes_assistant.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

@@ -1,0 +1,55 @@
+{
+  "run_at": "2026-12-28T17:41:42",
+  "chat_model": "llama3.2:3b",
+  "embed_model": "nomic-embed-text",
+  "chunk_size": 1200,
+  "top_k": 4,
+  "metrics": {
+    "vector": {
+      "hit_rate@4": {
+        "value": 1.0,
+        "count": 16,
+        "total": 16
+      },
+      "mrr": 1.0,
+      "refusal_accuracy": {
+        "value": 0.5,
+        "count": 2,
+        "total": 4
+      },
+      "wrong_refusals": {
+        "value": 0.062,
+        "count": 1,
+        "total": 16
+      },
+      "source_accuracy": {
+        "value": 0.933,
+        "count": 14,
+        "total": 15
+      }
+    },
+    "hybrid": {
+      "hit_rate@4": {
+        "value": 1.0,
+        "count": 16,
+        "total": 16
+      },
+      "mrr": 1.0,
+      "refusal_accuracy": {
+        "value": 0.5,
+        "count": 2,
+        "total": 4
+      },
+      "wrong_refusals": {
+        "value": 0.188,
+        "count": 3,
+        "total": 16
+      },
+      "source_accuracy": {
+        "value": 1.0,
+        "count": 13,
+        "total": 13
+      }
+    }
+  }
+}

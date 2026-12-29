@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:">
+<title>Notes assistant</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: #eef2f5;
+    --field: #ffffff;
+    --ink: #1c2a39;
+    --quiet: #536475;
+    --line: #8796a5;
+    --action: #0a5a6e;
+    --on-action: #ffffff;
+    --marker: #ffe15a;
+    --on-marker: #1c2a39;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #182430;
+      --field: #22313f;
+      --ink: #e6edf3;
+      --quiet: #a3b3c2;
+      --line: #6d8092;
+      --action: #7fd0e0;
+      --on-action: #10222c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 1.0625rem/1.55 Candara, Seravek, "Gill Sans Nova", Ubuntu, Calibri, sans-serif;
+    font-variant-numeric: lining-nums;
+  }
+  main { max-width: 42rem; padding: clamp(1.5rem, 8vh, 5rem) 1.5rem 3rem; margin: 0 auto; }
+  h1 { margin: 0 0 .75rem; font-size: 1.0625rem; font-weight: 600; }
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 7.5rem;
+    padding: 1rem 1.125rem;
+    resize: vertical;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--field);
+    color: inherit;
+    font: inherit;
+    font-size: 1.625rem;
+    line-height: 1.3;
+  }
+  textarea::placeholder { color: var(--quiet); opacity: 1; }
+  :focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin-top: .875rem; }
+  fieldset { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0; padding: 0; border: 0; }
+  legend { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  label { cursor: pointer; }
+  input { accent-color: var(--action); }
+  button { font: inherit; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: default; }
+  #ask {
+    margin-left: auto;
+    padding: .5rem 1.5rem;
+    border: 0;
+    border-radius: 6px;
+    background: var(--action);
+    color: var(--on-action);
+    font-weight: 600;
+  }
+  #result { min-height: 7rem; margin-top: 2.5rem; }
+  #answer { margin: 0; font-size: 1.25rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #answer.quiet { color: var(--quiet); }
+  #sources { margin: 1.25rem 0 0; padding: 0; list-style: none; }
+  #sources li { margin-top: .375rem; overflow-wrap: anywhere; }
+  mark { padding: .1em .3em; background: var(--marker); color: var(--on-marker); }
+  footer { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; color: var(--quiet); }
+  #index { padding: 0; border: 0; background: none; color: var(--action); text-decoration: underline; text-underline-offset: .2em; }
+  footer p { margin: 0; }
+  #folder { flex-basis: 100%; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <form id="form">
+    <h1><label for="question">Ask your notes</label></h1>
+    <textarea id="question" maxlength="2000" required autofocus
+              placeholder="What do you want to look up?"></textarea>
+    <div class="controls">
+      <fieldset>
+        <legend>Search method</legend>
+        <label><input type="radio" name="mode" value="hybrid" checked> Hybrid search</label>
+        <label><input type="radio" name="mode" value="vector"> Vector search</label>
+      </fieldset>
+      <button id="ask">Ask</button>
+    </div>
+  </form>
+
+  <section id="result" aria-live="polite">
+    <p id="answer" class="quiet">A small local model writes the answers, so check the source note it names.</p>
+    <ul id="sources" aria-label="Source notes"></ul>
+  </section>
+
+  <footer>
+    <button id="index" type="button">Update index</button>
+    <p id="index-status" role="status">Run this after you change your notes.</p>
+    <p id="folder"></p>
+  </footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+async function post(path, body) {
+  let response;
+  try {
+    response = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: body && JSON.stringify(body),
+    });
+  } catch {
+    throw new Error("Cannot reach the server. Check that it is still running.");
+  }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(typeof data.detail === "string" ? data.detail : "The request failed.");
+  }
+  return data;
+}
+
+// textContent, never innerHTML: note text must not be able to run as code.
+function show(text, { quiet = false, sources = [] } = {}) {
+  $("answer").textContent = text;
+  $("answer").classList.toggle("quiet", quiet);
+  $("sources").replaceChildren(...sources.map((source) => {
+    const item = document.createElement("li");
+    const mark = document.createElement("mark");
+    mark.textContent = `[[${source.replace(/\.md$/, "")}]]`;
+    item.append(mark);
+    return item;
+  }));
+}
+
+fetch("/health")
+  .then((response) => response.json())
+  .then(({ notes_folder, detail }) => {
+    $("folder").textContent = notes_folder ? `Notes folder: ${notes_folder}` : detail;
+  })
+  .catch(() => {});
+
+$("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const question = $("question").value.trim();
+  if (!question || $("ask").disabled) return;
+  $("ask").disabled = true;
+  show("Searching your notes…", { quiet: true });
+  try {
+    const mode = new FormData($("form")).get("mode");
+    const result = await post("/query", { question, mode });
+    show(result.answer, { quiet: result.refused, sources: result.sources });
+  } catch (error) {
+    show(error.message);
+  } finally {
+    $("ask").disabled = false;
+  }
+});
+
+$("question").addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    $("form").requestSubmit();
+  }
+});
+
+$("index").addEventListener("click", async () => {
+  $("index").disabled = true;
+  $("index-status").textContent = "Updating index…";
+  try {
+    const r = await post("/index");
+    $("index-status").textContent =
+      `Index updated: ${r.added} added, ${r.updated} changed, ${r.removed} removed.`;
+  } catch (error) {
+    $("index-status").textContent = error.message;
+  } finally {
+    $("index").disabled = false;
+  }
+});
+</script>
+</body>
+</html>

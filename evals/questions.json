@@ -1,0 +1,154 @@
+[
+  {
+    "id": 1,
+    "question": "How does byte-pair encoding build its vocabulary?",
+    "reference_answer": "It starts from bytes or characters and repeatedly merges the most frequent adjacent pair until the vocabulary reaches a chosen size.",
+    "relevant_sections": [
+      "foundations/tokenization.md#Byte-pair encoding"
+    ]
+  },
+  {
+    "id": 2,
+    "question": "Roughly how many characters of English text make up one token?",
+    "reference_answer": "About 4.",
+    "relevant_sections": [
+      "foundations/tokenization.md#Why it matters"
+    ]
+  },
+  {
+    "id": 3,
+    "question": "Why are attention scores divided by the square root of d_k?",
+    "reference_answer": "Large dot products would make the softmax put nearly all weight on one token, with tiny gradients. Dividing keeps the scores in a useful range.",
+    "relevant_sections": [
+      "foundations/attention.md#Why divide by the square root of d_k"
+    ]
+  },
+  {
+    "id": 4,
+    "question": "If my input becomes twice as long, how much more expensive is the attention step?",
+    "reference_answer": "About four times as expensive, because the cost grows with the square of the length.",
+    "relevant_sections": [
+      "foundations/attention.md#Cost"
+    ]
+  },
+  {
+    "id": 5,
+    "question": "What happens if I forget the task prefixes with nomic-embed-text?",
+    "reference_answer": "It still runs without an error, but retrieval quality can drop.",
+    "relevant_sections": [
+      "foundations/embeddings.md#Task prefixes"
+    ]
+  },
+  {
+    "id": 6,
+    "question": "Can I compare vectors that come from two different embedding models?",
+    "reference_answer": "No. Changing the model means embedding everything again.",
+    "relevant_sections": [
+      "foundations/embeddings.md#Limits"
+    ]
+  },
+  {
+    "id": 7,
+    "question": "What are the steps of a RAG pipeline?",
+    "reference_answer": "Split documents into chunks, embed and store them, embed the question and find the closest chunks, then put those in the prompt and ask the model to answer.",
+    "relevant_sections": [
+      "rag/rag-overview.md#Pipeline"
+    ]
+  },
+  {
+    "id": 8,
+    "question": "My RAG system gave a wrong answer. Which part should I check first?",
+    "reference_answer": "Retrieval, because a better prompt cannot fix a missing chunk.",
+    "relevant_sections": [
+      "rag/rag-overview.md#Common failures"
+    ]
+  },
+  {
+    "id": 9,
+    "question": "What are the downsides of overlapping chunks?",
+    "reference_answer": "It stores duplicate text and can fill the results with near-identical chunks.",
+    "relevant_sections": [
+      "rag/chunking.md#Overlap"
+    ]
+  },
+  {
+    "id": 10,
+    "question": "How does semantic chunking decide where to split?",
+    "reference_answer": "It splits where the embedding of neighbouring sentences changes sharply.",
+    "relevant_sections": [
+      "rag/chunking.md#Strategies"
+    ]
+  },
+  {
+    "id": 11,
+    "question": "What value is normally used for the constant k in reciprocal rank fusion?",
+    "reference_answer": "60.",
+    "relevant_sections": [
+      "rag/hybrid-search.md#Reciprocal rank fusion"
+    ]
+  },
+  {
+    "id": 12,
+    "question": "Why is a cross-encoder applied only to the top results?",
+    "reference_answer": "It is more accurate but much slower than comparing separate embeddings.",
+    "relevant_sections": [
+      "rag/hybrid-search.md#Reranking"
+    ]
+  },
+  {
+    "id": 13,
+    "question": "How can I keep a model from losing its earlier abilities when I train it on a narrow dataset?",
+    "reference_answer": "Use a lower learning rate, fewer epochs, and mix in general examples.",
+    "relevant_sections": [
+      "training/fine-tuning.md#Catastrophic forgetting"
+    ]
+  },
+  {
+    "id": 14,
+    "question": "Is falling training loss with rising validation loss a sign of underfitting?",
+    "reference_answer": "No, it is a sign of overfitting. In underfitting both losses stay high.",
+    "relevant_sections": [
+      "training/overfitting.md#How to spot it"
+    ]
+  },
+  {
+    "id": 15,
+    "question": "How much memory do the weights of a 7-billion-parameter model need at 4-bit?",
+    "reference_answer": "About 3.5 GB.",
+    "relevant_sections": [
+      "practice/quantization.md#Memory estimate"
+    ]
+  },
+  {
+    "id": 16,
+    "question": "If the first correct result is in second place, what does that question score in MRR?",
+    "reference_answer": "0.5.",
+    "relevant_sections": [
+      "practice/evaluating-rag.md#Retrieval metrics"
+    ]
+  },
+  {
+    "id": 17,
+    "question": "How do rotary position embeddings work?",
+    "reference_answer": "I don't know",
+    "relevant_sections": []
+  },
+  {
+    "id": 18,
+    "question": "What batch size should I use for QLoRA?",
+    "reference_answer": "I don't know",
+    "relevant_sections": []
+  },
+  {
+    "id": 19,
+    "question": "How many tokens fit in the context window of Llama 3.2?",
+    "reference_answer": "I don't know",
+    "relevant_sections": []
+  },
+  {
+    "id": 20,
+    "question": "Who created the GGUF file format?",
+    "reference_answer": "I don't know",
+    "relevant_sections": []
+  }
+]
